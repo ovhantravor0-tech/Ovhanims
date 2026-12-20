@@ -1,771 +1,179 @@
-
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101b35">
-  <meta name="description" content="Ovhanims — Multi-business inventory management and point of sale system.">
-  <title>Ovhanims | Business Management</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --navy: #101b35;
-      --navy-light: #192846;
-      --blue: #3978f6;
-      --blue-soft: #edf3ff;
-      --bg: #f5f7fb;
-      --white: #ffffff;
-      --text: #1c2740;
-      --muted: #8490a5;
-      --border: #e9edf4;
-      --green: #159b70;
-      --orange: #e99a36;
-      --red: #dc5967;
-      --radius: 15px;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: "DM Sans", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-    }
-
-    button { font: inherit; cursor: pointer; }
-    .app { min-height: 100vh; }
-
-    .sidebar {
-      position: fixed;
-      inset: 0 auto 0 0;
-      width: 250px;
-      background: var(--navy);
-      color: white;
-      padding: 25px 17px;
-      display: flex;
-      flex-direction: column;
-      z-index: 20;
-      transition: transform .25s ease;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 3px 9px 30px;
-    }
-
-    .brand-mark {
-      width: 39px;
-      height: 39px;
-      border-radius: 12px;
-      background: linear-gradient(145deg,#5794ff,#2455d7);
-      display: grid;
-      place-items: center;
-      font-family: Manrope,sans-serif;
-      font-weight: 800;
-      font-size: 20px;
-      box-shadow: 0 5px 17px #2455d755;
-    }
-
-    .brand-name {
-      font-family: Manrope,sans-serif;
-      font-size: 21px;
-      font-weight: 800;
-      letter-spacing: -.8px;
-    }
-
-    .brand-sub {
-      display: block;
-      font-size: 9px;
-      color: #9aabc8;
-      letter-spacing: 1.5px;
-      margin-top: 2px;
-    }
-
-    .nav-label {
-      color: #7586a6;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 1.4px;
-      padding: 13px 12px 9px;
-    }
-
-    .nav-list { display: grid; gap: 5px; }
-
-    .nav-item {
-      border: 0;
-      background: transparent;
-      color: #aab7cf;
-      width: 100%;
-      text-align: left;
-      padding: 12px 13px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      transition: .2s;
-    }
-
-    .nav-item:hover { background: #ffffff10; color: white; }
-
-    .nav-item.active {
-      background: linear-gradient(100deg,#3978f6,#3269df);
-      color: white;
-      box-shadow: 0 5px 15px #3978f633;
-    }
-
-    .nav-icon {
-      width: 20px;
-      text-align: center;
-      font-size: 17px;
-    }
-
-    .sidebar-bottom {
-      margin-top: auto;
-      padding-top: 20px;
-    }
-
-    .upgrade-card {
-      padding: 15px;
-      background: #ffffff0c;
-      border: 1px solid #ffffff13;
-      border-radius: 12px;
-      margin-bottom: 15px;
-    }
-
-    .upgrade-card strong { font-size: 12px; }
-    .upgrade-card p {
-      color: #9aabc8;
-      font-size: 11px;
-      line-height: 1.6;
-      margin: 7px 0;
-    }
-
-    .sidebar-version {
-      color: #71819f;
-      font-size: 10px;
-      padding-left: 9px;
-    }
-
-    .main {
-      margin-left: 250px;
-      min-height: 100vh;
-    }
-
-    .topbar {
-      height: 77px;
-      background: white;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 34px;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-
-    .top-left { display: flex; align-items: center; gap: 13px; }
-    .page-title {
-      font-family: Manrope,sans-serif;
-      font-size: 19px;
-      font-weight: 800;
-    }
-
-    .top-right { display: flex; align-items: center; gap: 15px; }
-
-    .icon-button {
-      width: 38px;
-      height: 38px;
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      color: #5d6b83;
-      font-size: 17px;
-    }
-
-    .icon-button:hover { background: var(--blue-soft); color: var(--blue); }
-
-    .avatar {
-      width: 37px;
-      height: 37px;
-      display: grid;
-      place-items: center;
-      border-radius: 12px;
-      color: #285fce;
-      background: #e9f0ff;
-      font-weight: 800;
-      font-size: 13px;
-    }
-
-    .profile-name { font-size: 12px; font-weight: 700; }
-    .profile-role { font-size: 10px; color: var(--muted); margin-top: 3px; }
-
-    .menu-toggle { display: none; }
-
-    .content { padding: 31px 34px 45px; max-width: 1500px; margin: auto; }
-
-    .welcome {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      margin-bottom: 27px;
-    }
-
-    .welcome h2 {
-      font-family: Manrope,sans-serif;
-      font-size: 25px;
-      letter-spacing: -.8px;
-      margin-bottom: 6px;
-    }
-
-    .welcome p { color: var(--muted); font-size: 13px; }
-
-    .date-label {
-      background: white;
-      border: 1px solid var(--border);
-      padding: 10px 14px;
-      border-radius: 10px;
-      color: #64718a;
-      font-size: 12px;
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(4,minmax(0,1fr));
-      gap: 17px;
-      margin-bottom: 22px;
-    }
-
-    .stat-card {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      min-width: 0;
-      transition: transform .2s,box-shadow .2s;
-    }
-
-    .stat-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 9px 25px #1b31500c;
-    }
-
-    .stat-top { display: flex; justify-content: space-between; align-items: center; }
-
-    .stat-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      display: grid;
-      place-items: center;
-      font-size: 19px;
-    }
-
-    .icon-blue { background: #edf3ff; color: #3978f6; }
-    .icon-green { background: #e9f8f1; color: #159b70; }
-    .icon-orange { background: #fff5e9; color: #e99a36; }
-    .icon-purple { background: #f2edff; color: #8562d9; }
-
-    .stat-tag { font-size: 10px; color: var(--muted); }
-    .stat-value {
-      font-family: Manrope,sans-serif;
-      font-size: 25px;
-      font-weight: 800;
-      margin: 18px 0 5px;
-      overflow-wrap: anywhere;
-    }
-
-    .stat-label { font-size: 12px; color: var(--muted); }
-
-    .dashboard-grid {
-      display: grid;
-      grid-template-columns: minmax(0,1.65fr) minmax(250px,1fr);
-      gap: 19px;
-      margin-bottom: 20px;
-    }
-
-    .panel {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 21px;
-      min-width: 0;
-    }
-
-    .panel-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .panel-header h3 { font-family: Manrope,sans-serif; font-size: 14px; font-weight: 800; }
-    .panel-subtitle { font-size: 11px; color: var(--muted); margin-top: 5px; }
-
-    .select-small {
-      border: 1px solid var(--border);
-      background: white;
-      color: #68758c;
-      border-radius: 8px;
-      padding: 8px;
-      font-size: 10px;
-    }
-
-    .chart {
-      height: 190px;
-      display: flex;
-      align-items: end;
-      justify-content: space-around;
-      gap: 12px;
-      padding: 12px 3px 0;
-      border-bottom: 1px solid var(--border);
-      background: repeating-linear-gradient(to bottom,transparent 0,transparent 46px,#edf0f5 47px);
-    }
-
-    .bar-group {
-      height: 100%;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: end;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .bar {
-      width: min(29px,75%);
-      border-radius: 6px 6px 2px 2px;
-      background: linear-gradient(180deg,#6b9bff,#3978f6);
-      min-height: 5px;
-    }
-
-    .bar.secondary { background: linear-gradient(180deg,#a8c3ff,#8baeff); }
-    .bar-label { color: var(--muted); font-size: 10px; padding-bottom: 9px; }
-
-    .quick-list { display: grid; gap: 12px; }
-
-    .quick-action {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      width: 100%;
-      padding: 12px;
-      border: 1px solid var(--border);
-      background: white;
-      border-radius: 11px;
-      text-align: left;
-      transition: .2s;
-    }
-
-    .quick-action:hover { border-color: #b8ceff; background: #f8faff; }
-
-    .quick-action .quick-icon {
-      width: 37px;
-      height: 37px;
-      border-radius: 10px;
-      display: grid;
-      place-items: center;
-      background: var(--blue-soft);
-      color: var(--blue);
-      font-size: 17px;
-      flex-shrink: 0;
-    }
-
-    .quick-action strong { display: block; font-size: 12px; }
-    .quick-action small { color: var(--muted); font-size: 10px; display: block; margin-top: 4px; }
-
-    .table-wrap { overflow-x: auto; }
-
-    table { width: 100%; border-collapse: collapse; min-width: 540px; }
-    th {
-      color: #8994a8;
-      text-align: left;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: .4px;
-      padding: 12px 10px;
-      background: #fafbfe;
-    }
-
-    td {
-      border-top: 1px solid #f0f2f6;
-      padding: 14px 10px;
-      font-size: 11px;
-      color: #5d6b83;
-    }
-
-    td:first-child { color: var(--text); font-weight: 700; }
-
-    .status {
-      display: inline-block;
-      padding: 5px 9px;
-      border-radius: 20px;
-      font-size: 9px;
-      font-weight: 700;
-    }
-
-    .status-paid { color: #159b70; background: #e9f8f1; }
-    .status-pending { color: #c0832d; background: #fff5e9; }
-
-    .section-page { display: none; }
-    .section-page.active { display: block; }
-
-    .empty-state {
-      text-align: center;
-      padding: 55px 20px;
-      color: var(--muted);
-    }
-
-    .empty-state .empty-icon { font-size: 38px; margin-bottom: 12px; }
-    .empty-state h3 { color: var(--text); font-size: 16px; margin-bottom: 8px; }
-    .empty-state p { font-size: 12px; line-height: 1.7; }
-
-    .primary-button {
-      background: var(--blue);
-      color: white;
-      border: 0;
-      border-radius: 9px;
-      padding: 10px 15px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .primary-button:hover { background: #2864df; }
-
-    .overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: #07112688;
-      z-index: 15;
-    }
-
-    @media(max-width:1100px) {
-      .stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
-    }
-
-    @media(max-width:800px) {
-      .sidebar { transform: translateX(-100%); }
-      .sidebar.open { transform: translateX(0); }
-      .overlay.show { display: block; }
-      .main { margin-left: 0; }
-      .menu-toggle { display: inline-grid; place-items: center; }
-      .topbar { padding: 0 18px; }
-      .content { padding: 25px 18px 35px; }
-      .dashboard-grid { grid-template-columns: 1fr; }
-    }
-
-    @media(max-width:520px) {
-      .stats { gap: 10px; }
-      .stat-card { padding: 14px; }
-      .stat-value { font-size: 20px; }
-      .stat-icon { width: 34px; height: 34px; }
-      .welcome { align-items: flex-start; flex-direction: column; }
-      .welcome h2 { font-size: 22px; }
-      .profile-details { display: none; }
-      .topbar { height: 66px; }
-      .panel { padding: 15px; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b35">
+<meta name="description" content="Ovhanims — Multi-business inventory management and point of sale system.">
+<title>Ovhanims | Business Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#101b35;--navy-light:#192846;--blue:#3978f6;--blue-soft:#edf3ff;--bg:#f5f7fb;--white:#fff;--text:#1c2740;--muted:#8490a5;--border:#e9edf4;--green:#159b70;--orange:#e99a36;--red:#dc5967;--radius:15px}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:"DM Sans",sans-serif;background:var(--bg);color:var(--text);min-height:100vh}button,input,select,textarea{font:inherit}button{cursor:pointer}.app{min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:250px;background:var(--navy);color:#fff;padding:25px 17px;display:flex;flex-direction:column;z-index:20;transition:transform .25s ease;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:12px;padding:3px 9px 30px}.brand-mark{width:39px;height:39px;border-radius:12px;background:linear-gradient(145deg,#5794ff,#2455d7);display:grid;place-items:center;font-family:Manrope,sans-serif;font-weight:800;font-size:20px;box-shadow:0 5px 17px #2455d755}.brand-name{font-family:Manrope,sans-serif;font-size:21px;font-weight:800;letter-spacing:-.8px}.brand-sub{display:block;font-size:9px;color:#9aabc8;letter-spacing:1.5px;margin-top:2px}.nav-label{color:#7586a6;font-size:10px;font-weight:700;letter-spacing:1.4px;padding:13px 12px 9px}.nav-list{display:grid;gap:5px}.nav-item{border:0;background:transparent;color:#aab7cf;width:100%;text-align:left;padding:12px 13px;border-radius:10px;display:flex;align-items:center;gap:12px;font-size:13px;font-weight:600;transition:.2s}.nav-item:hover{background:#ffffff10;color:white}.nav-item.active{background:linear-gradient(100deg,#3978f6,#3269df);color:white;box-shadow:0 5px 15px #3978f633}.nav-icon{width:20px;text-align:center;font-size:17px}.sidebar-bottom{margin-top:auto;padding-top:20px}.upgrade-card{padding:15px;background:#ffffff0c;border:1px solid #ffffff13;border-radius:12px;margin-bottom:15px}.upgrade-card strong{font-size:12px}.upgrade-card p{color:#9aabc8;font-size:11px;line-height:1.6;margin:7px 0}.sidebar-version{color:#71819f;font-size:10px;padding:12px 9px 0}
+.main{margin-left:250px;min-height:100vh}.topbar{height:77px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;z-index:10}.top-left{display:flex;align-items:center;gap:13px}.page-title{font-family:Manrope,sans-serif;font-size:19px;font-weight:800}.top-right{display:flex;align-items:center;gap:15px}.icon-button{width:38px;height:38px;background:#fff;border:1px solid var(--border);border-radius:11px;color:#5d6b83;font-size:17px}.icon-button:hover{background:var(--blue-soft);color:var(--blue)}.avatar{width:37px;height:37px;display:grid;place-items:center;border-radius:12px;color:#285fce;background:#e9f0ff;font-weight:800;font-size:13px}.profile-name{font-size:12px;font-weight:700}.profile-role{font-size:10px;color:var(--muted);margin-top:3px}.menu-toggle{display:none}.content{padding:31px 34px 45px;max-width:1500px;margin:auto}.welcome{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:27px}.welcome h2{font-family:Manrope,sans-serif;font-size:25px;letter-spacing:-.8px;margin-bottom:6px}.welcome p{color:var(--muted);font-size:13px}.date-label{background:#fff;border:1px solid var(--border);padding:10px 14px;border-radius:10px;color:#64718a;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px;margin-bottom:22px}.stat-card,.panel{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:20px;min-width:0}.stat-card{transition:transform .2s,box-shadow .2s}.stat-card:hover{transform:translateY(-3px);box-shadow:0 9px 25px #1b31500c}.stat-top{display:flex;justify-content:space-between;align-items:center}.stat-icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:19px}.icon-blue{background:#edf3ff;color:#3978f6}.icon-green{background:#e9f8f1;color:#159b70}.icon-orange{background:#fff5e9;color:#e99a36}.icon-purple{background:#f2edff;color:#8562d9}.stat-tag{font-size:10px;color:var(--muted)}.stat-value{font-family:Manrope,sans-serif;font-size:25px;font-weight:800;margin:18px 0 5px;overflow-wrap:anywhere}.stat-label{font-size:12px;color:var(--muted)}
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(250px,1fr);gap:19px;margin-bottom:20px}.panel{margin-bottom:19px}.panel-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.panel-header h3{font-family:Manrope,sans-serif;font-size:14px;font-weight:800}.panel-subtitle{font-size:11px;color:var(--muted);margin-top:5px}.quick-list{display:grid;gap:12px}.quick-action{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:1px solid var(--border);background:#fff;border-radius:11px;text-align:left;transition:.2s}.quick-action:hover{border-color:#b8ceff;background:#f8faff}.quick-icon{width:37px;height:37px;border-radius:10px;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue);font-size:17px;flex-shrink:0}.quick-action strong{display:block;font-size:12px}.quick-action small{color:var(--muted);font-size:10px;display:block;margin-top:4px}
+.section-page{display:none}.section-page.active{display:block}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.toolbar-left,.toolbar-right{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.field,.search-box,select.field,textarea.field{border:1px solid var(--border);border-radius:9px;background:#fff;padding:10px 12px;color:var(--text);font-size:12px;min-width:0}.search-box{min-width:220px}.field:focus,.search-box:focus,textarea.field:focus{outline:2px solid #3978f633;border-color:var(--blue)}.primary-button,.secondary-button,.danger-button{border:0;border-radius:9px;padding:10px 15px;font-size:11px;font-weight:700}.primary-button{background:var(--blue);color:#fff}.primary-button:hover{background:#2864df}.secondary-button{background:var(--blue-soft);color:#2864df}.danger-button{background:#fff0f1;color:#c83e50}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px}th{color:#8994a8;text-align:left;font-size:10px;font-weight:700;letter-spacing:.4px;padding:12px 10px;background:#fafbfe;white-space:nowrap}td{border-top:1px solid #f0f2f6;padding:13px 10px;font-size:11px;color:#5d6b83;vertical-align:middle}td:first-child{color:var(--text);font-weight:700}.table-actions{display:flex;gap:6px}.small-button{border:1px solid var(--border);background:#fff;border-radius:7px;padding:6px 8px;font-size:10px;color:#53627a}.small-button:hover{border-color:#b8ceff;color:var(--blue)}.badge{display:inline-block;padding:5px 9px;border-radius:20px;font-size:9px;font-weight:700}.badge-green{color:#159b70;background:#e9f8f1}.badge-orange{color:#c0832d;background:#fff5e9}.badge-red{color:#c83e50;background:#fff0f1}.badge-grey{color:#68758c;background:#f0f2f6}.empty-state{text-align:center;padding:48px 20px;color:var(--muted)}.empty-icon{font-size:34px;margin-bottom:12px}.empty-state h3{color:var(--text);font-size:16px;margin-bottom:8px}.empty-state p{font-size:12px;line-height:1.7;max-width:440px;margin:auto}.hint{font-size:11px;color:var(--muted);line-height:1.6}.notice{padding:12px 14px;border:1px solid #dce7ff;background:#f5f8ff;color:#536b99;border-radius:10px;font-size:11px;line-height:1.6;margin-bottom:16px}
+.modal-backdrop{display:none;position:fixed;inset:0;background:#07112688;z-index:50;align-items:center;justify-content:center;padding:18px}.modal-backdrop.show{display:flex}.modal{background:#fff;border-radius:16px;width:min(620px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 70px #07112633}.modal-header{display:flex;justify-content:space-between;align-items:center;padding:20px 22px;border-bottom:1px solid var(--border)}.modal-header h3{font:800 16px Manrope,sans-serif}.modal-close{border:0;background:#f2f4f8;width:30px;height:30px;border-radius:8px;font-size:17px}.modal-body{padding:21px 22px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.form-group{display:grid;gap:6px}.form-group.full{grid-column:1/-1}.form-group label{font-size:11px;font-weight:700;color:#53627a}.form-group input,.form-group select,.form-group textarea{width:100%}.modal-footer{display:flex;justify-content:flex-end;gap:9px;padding:16px 22px;border-top:1px solid var(--border)}.message{font-size:11px;margin-top:10px;min-height:16px}.message.error{color:var(--red)}.message.success{color:var(--green)}
+.inventory-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:17px}.mini-stat{background:#fafbfe;border:1px solid var(--border);border-radius:11px;padding:14px}.mini-stat strong{font:800 19px Manrope,sans-serif;display:block;margin-bottom:4px}.mini-stat span{font-size:10px;color:var(--muted)}
+.overlay{display:none;position:fixed;inset:0;background:#07112688;z-index:15}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:800px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.overlay.show{display:block}.main{margin-left:0}.menu-toggle{display:inline-grid;place-items:center}.topbar{padding:0 18px}.content{padding:25px 18px 35px}.dashboard-grid{grid-template-columns:1fr}}@media(max-width:520px){.stats{gap:10px}.stat-card{padding:14px}.stat-value{font-size:20px}.stat-icon{width:34px;height:34px}.welcome{align-items:flex-start;flex-direction:column}.welcome h2{font-size:22px}.profile-details{display:none}.topbar{height:66px}.panel{padding:15px}.form-grid{grid-template-columns:1fr}.form-group.full{grid-column:auto}.inventory-summary{grid-template-columns:1fr}.search-box{min-width:100%}}
+</style>
 </head>
 <body>
 <div class="app">
-  <aside class="sidebar" id="sidebar">
-    <div class="brand">
-      <div class="brand-mark">O</div>
-      <div>
-        <div class="brand-name">ovhanims</div>
-        <span class="brand-sub">BUSINESS MANAGEMENT</span>
-      </div>
-    </div>
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="brand-mark">O</div><div><div class="brand-name">ovhanims</div><span class="brand-sub">BUSINESS MANAGEMENT</span></div></div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="nav-list">
+    <button class="nav-item active" data-page="dashboard"><span class="nav-icon">⌂</span>Dashboard</button>
+    <button class="nav-item" data-page="sales"><span class="nav-icon">▤</span>Sales</button>
+    <button class="nav-item" data-page="pos"><span class="nav-icon">▣</span>Point of Sale</button>
+    <button class="nav-item" data-page="products"><span class="nav-icon">◈</span>Products</button>
+    <button class="nav-item" data-page="inventory"><span class="nav-icon">▦</span>Inventory</button>
+    <button class="nav-item" data-page="purchases"><span class="nav-icon">⇩</span>Purchases</button>
+    <button class="nav-item" data-page="suppliers"><span class="nav-icon">♧</span>Suppliers</button>
+    <button class="nav-item" data-page="customers"><span class="nav-icon">♙</span>Customers</button>
+  </nav>
+  <div class="nav-label">MANAGEMENT</div>
+  <nav class="nav-list">
+    <button class="nav-item" data-page="expenses"><span class="nav-icon">↗</span>Expenses</button>
+    <button class="nav-item" data-page="reports"><span class="nav-icon">▥</span>Reports</button>
+    <button class="nav-item" data-page="employees"><span class="nav-icon">♙</span>Employees</button>
+    <button class="nav-item" data-page="audit"><span class="nav-icon">◷</span>Audit Logs</button>
+  </nav>
+  <div class="sidebar-bottom"><div class="upgrade-card"><strong>Your business, organised.</strong><p>Manage your operations from one central workspace.</p></div><div class="nav-list"><button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span>Settings</button></div><div class="sidebar-version">OVHANIMS · VERSION 1.1</div></div>
+</aside>
+<div class="overlay" id="overlay"></div>
+<main class="main">
+<header class="topbar"><div class="top-left"><button class="icon-button menu-toggle" id="menuToggle" aria-label="Open menu">☰</button><div class="page-title" id="pageTitle">Dashboard</div></div><div class="top-right"><div class="avatar">O</div><div class="profile-details"><div class="profile-name">Business Owner</div><div class="profile-role">Workspace administrator</div></div></div></header>
+<div class="content">
+<section class="section-page active" id="page-dashboard">
+  <div class="welcome"><div><h2>Welcome to Ovhanims 👋</h2><p>Here's an overview of your business operations.</p></div><div class="date-label" id="todayDate"></div></div>
+  <div class="stats">
+    <div class="stat-card"><div class="stat-top"><span class="stat-icon icon-blue">▤</span><span class="stat-tag">Recorded</span></div><div class="stat-value" id="dashSales">UGX 0</div><div class="stat-label">Sales recorded</div></div>
+    <div class="stat-card"><div class="stat-top"><span class="stat-icon icon-green">◈</span><span class="stat-tag">Catalogue</span></div><div class="stat-value" id="dashProducts">0</div><div class="stat-label">Products registered</div></div>
+    <div class="stat-card"><div class="stat-top"><span class="stat-icon icon-orange">▦</span><span class="stat-tag">Stock</span></div><div class="stat-value" id="dashLowStock">0</div><div class="stat-label">Low-stock products</div></div>
+    <div class="stat-card"><div class="stat-top"><span class="stat-icon icon-purple">♙</span><span class="stat-tag">Catalogue</span></div><div class="stat-value" id="dashCustomers">0</div><div class="stat-label">Customers registered</div></div>
+  </div>
+  <div class="notice">This is your local development workspace. Product and stock records entered here are saved in this browser only. Connect Supabase later to securely share data across devices and business accounts.</div>
+  <div class="dashboard-grid">
+    <div class="panel"><div class="panel-header"><div><h3>Business overview</h3><div class="panel-subtitle">Live counts from the records currently saved in this browser</div></div></div><div class="inventory-summary"><div class="mini-stat"><strong id="dashStockUnits">0</strong><span>Total units in stock</span></div><div class="mini-stat"><strong id="dashCategories">0</strong><span>Product categories</span></div><div class="mini-stat"><strong id="dashInventoryValue">UGX 0</strong><span>Stock value at cost</span></div></div><p class="hint">Sales and customer figures will become live when those modules are implemented.</p></div>
+    <div class="panel"><div class="panel-header"><div><h3>Quick actions</h3><div class="panel-subtitle">Go directly to a workspace</div></div></div><div class="quick-list"><button class="quick-action" data-goto="products"><span class="quick-icon">＋</span><span><strong>Add product</strong><small>Create a catalogue record</small></span></button><button class="quick-action" data-goto="inventory"><span class="quick-icon">▦</span><span><strong>Check inventory</strong><small>Review stock and adjustments</small></span></button><button class="quick-action" data-goto="pos"><span class="quick-icon">▣</span><span><strong>Point of Sale</strong><small>POS module is next in development</small></span></button></div></div>
+  </div>
+  <div class="panel"><div class="panel-header"><div><h3>Recent stock activity</h3><div class="panel-subtitle">Latest product and stock changes</div></div><button class="secondary-button" data-goto="inventory">View inventory</button></div><div class="table-wrap"><table><thead><tr><th>PRODUCT</th><th>ACTIVITY</th><th>CHANGE</th><th>DATE</th></tr></thead><tbody id="recentActivity"><tr><td colspan="4"><div class="empty-state"><div class="empty-icon">▦</div><h3>No stock activity yet</h3><p>Add a product or record a stock adjustment to see activity here.</p></div></td></tr></tbody></table></div></div>
+</section>
+<section class="section-page" id="page-products">
+  <div class="welcome"><div><h2>Products</h2><p>Build and manage your product catalogue, prices and stock details.</p></div></div>
+  <div class="toolbar"><div class="toolbar-left"><input class="search-box" id="productSearch" placeholder="Search name, SKU or barcode..." aria-label="Search products"><select class="field" id="categoryFilter"><option value="">All categories</option></select><select class="field" id="productStatusFilter"><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select></div><div class="toolbar-right"><button class="primary-button" id="addProductBtn">＋ Add product</button></div></div>
+  <div class="panel"><div class="panel-header"><div><h3>Product catalogue</h3><div class="panel-subtitle" id="productCount">0 products</div></div></div><div class="table-wrap"><table><thead><tr><th>PRODUCT</th><th>SKU / BARCODE</th><th>CATEGORY</th><th>SELLING PRICE</th><th>STOCK</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="productsTable"></tbody></table></div></div>
+</section>
+<section class="section-page" id="page-inventory">
+  <div class="welcome"><div><h2>Inventory</h2><p>Monitor stock quantities and record stock corrections with a reason.</p></div></div>
+  <div class="inventory-summary"><div class="mini-stat"><strong id="invProductCount">0</strong><span>Products tracked</span></div><div class="mini-stat"><strong id="invUnits">0</strong><span>Total units on hand</span></div><div class="mini-stat"><strong id="invLow">0</strong><span>At or below reorder level</span></div></div>
+  <div class="toolbar"><div class="toolbar-left"><input class="search-box" id="inventorySearch" placeholder="Search inventory..."><select class="field" id="stockFilter"><option value="">All stock levels</option><option value="low">Low stock</option><option value="healthy">Healthy stock</option><option value="out">Out of stock</option></select></div><div class="toolbar-right"><button class="secondary-button" id="viewMovementsBtn">Stock history</button></div></div>
+  <div class="panel"><div class="panel-header"><div><h3>Stock on hand</h3><div class="panel-subtitle">Use Adjust to record a stock increase or decrease.</div></div></div><div class="table-wrap"><table><thead><tr><th>PRODUCT</th><th>SKU</th><th>ON HAND</th><th>REORDER LEVEL</th><th>STOCK STATUS</th><th>ACTION</th></tr></thead><tbody id="inventoryTable"></tbody></table></div></div>
+  <div class="panel" id="movementPanel" style="display:none"><div class="panel-header"><div><h3>Stock movement history</h3><div class="panel-subtitle">A local record of stock additions and corrections.</div></div><button class="small-button" id="hideMovementsBtn">Hide history</button></div><div class="table-wrap"><table><thead><tr><th>DATE</th><th>PRODUCT</th><th>TYPE</th><th>CHANGE</th><th>NEW BALANCE</th><th>REASON</th></tr></thead><tbody id="movementsTable"></tbody></table></div></div>
+</section>
+<section class="section-page" id="page-pos"><div class="welcome"><div><h2>Point of Sale</h2><p>Create orders, calculate totals and print customer receipts.</p></div></div><div class="panel"><div class="empty-state"><div class="empty-icon">▣</div><h3>POS is the next development stage</h3><p>Your product catalogue and inventory are being prepared first. The POS will use those records for its product selector, cart, editable transaction prices, payment details and printable receipts.</p></div></div></section>
+<section class="section-page" id="page-sales"><div class="welcome"><div><h2>Sales</h2><p>Review saved transactions and retrieve receipts.</p></div></div><div class="panel"><div class="empty-state"><div class="empty-icon">▤</div><h3>Sales history is coming next</h3><p>Sales history will be connected to the POS so completed transactions and receipt snapshots can be retrieved here.</p></div></div></section>
+<section class="section-page" id="page-purchases"><div class="welcome"><div><h2>Purchases</h2><p>Manage purchase orders and incoming stock.</p></div></div><div class="panel"><div class="empty-state"><div class="empty-icon">⇩</div><h3>Purchases workspace</h3><p>This module will be developed after the POS and sales workflow.</p></div></div></section>
+<section class="section-page" id="page-suppliers"><div class="welcome"><div><h2>Suppliers</h2><p>Keep track of suppliers and supplier transactions.</p></div></div><div class="panel"><div class="empty-state"><div class="empty-icon">♧</div><h3>Suppliers workspace</h3><p>Supplier records and purchase links will be added in a later stage.</p></div></div></section>
+<section class="section-page" id="page-customers"><div class="welcome"><div><h2>Customers</h2><p>Manage customer details and purchase histories.</p></div></div><div class="panel"><div class="empty-state"><div class="empty-icon">♙</div><h3>Customers workspace</h3><p>Customer records will be connected to POS transactions in a later stage.</p></div></div></section>
+<section class="section-page" id="page-expenses"><div class="welcome"><div><h2>Expenses</h2><p>Record and monitor business expenses.</p></div></div><div class="panel"><div class="empty-state"><div class="empty-icon">↗</div><h3>Expenses workspace</h3><p>Expense recording and summaries will be developed in a later stage.</p></div></div></section>
+<section class="section-page" id="page-reports"><div class="welcome"><div><h2>Reports</h2><p>Analyse sales, inventory, expenses and business performance.</p></div></div><div class="panel"><div class="empty-state"><div class="empty-icon">▥</div><h3>Reports workspace</h3><p>Reports will use real records from the completed modules. No sample figures are presented as actual business data.</p></div></div></section>
+<section class="section-page" id="page-employees"><div class="welcome"><div><h2>Employees</h2><p>Manage employees, roles and access permissions.</p></div></div><div class="panel"><div class="empty-state"><div class="empty-icon">♙</div><h3>Employees workspace</h3><p>Employee accounts and role-based permissions will be implemented with Supabase authentication.</p></div></div></section>
+<section class="section-page" id="page-audit"><div class="welcome"><div><h2>Audit Logs</h2><p>Review important business activities and changes.</p></div></div><div class="panel"><div class="empty-state"><div class="empty-icon">◷</div><h3>Audit history</h3><p>Local product and stock changes are recorded in this browser. Secure user-attributed audit logs will be implemented with the database and authentication.</p></div></div></section>
+<section class="section-page" id="page-settings"><div class="welcome"><div><h2>Settings</h2><p>Configure your business profile, currency, branches and preferences.</p></div></div><div class="panel"><h3 style="font:800 14px Manrope,sans-serif;margin-bottom:10px">Workspace setup</h3><p class="hint">Multi-business accounts, currencies, branches, user roles and secure preferences will be configured when Supabase is connected. For now, the catalogue uses UGX as its display currency.</p></div></section>
+</div></main></div>
 
-    <div class="nav-label">WORKSPACE</div>
-    <nav class="nav-list" id="mainNavigation">
-      <button class="nav-item active" data-page="dashboard"><span class="nav-icon">⌂</span>Dashboard</button>
-      <button class="nav-item" data-page="sales"><span class="nav-icon">▤</span>Sales</button>
-      <button class="nav-item" data-page="pos"><span class="nav-icon">▣</span>Point of Sale</button>
-      <button class="nav-item" data-page="products"><span class="nav-icon">◈</span>Products</button>
-      <button class="nav-item" data-page="inventory"><span class="nav-icon">▦</span>Inventory</button>
-      <button class="nav-item" data-page="purchases"><span class="nav-icon">⇩</span>Purchases</button>
-      <button class="nav-item" data-page="suppliers"><span class="nav-icon">♧</span>Suppliers</button>
-      <button class="nav-item" data-page="customers"><span class="nav-icon">♙</span>Customers</button>
-    </nav>
+<div class="modal-backdrop" id="productModal" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
+<div class="modal"><div class="modal-header"><h3 id="productModalTitle">Add product</h3><button class="modal-close" id="closeProductModal" aria-label="Close">×</button></div>
+<form id="productForm"><div class="modal-body"><div class="form-grid">
+<div class="form-group full"><label for="pName">Product name *</label><input class="field" id="pName" required maxlength="100" placeholder="e.g. Cooking oil 1 litre"></div>
+<div class="form-group"><label for="pSku">SKU / barcode</label><input class="field" id="pSku" maxlength="60" placeholder="Optional unique code"></div>
+<div class="form-group"><label for="pCategory">Category</label><input class="field" id="pCategory" maxlength="60" placeholder="e.g. Groceries"></div>
+<div class="form-group"><label for="pUnit">Unit</label><select class="field" id="pUnit"><option>piece</option><option>pack</option><option>box</option><option>carton</option><option>kg</option><option>g</option><option>litre</option><option>ml</option><option>metre</option><option>set</option><option>dozen</option></select></div>
+<div class="form-group"><label for="pCost">Purchase price (UGX) *</label><input class="field" id="pCost" type="number" min="0" step="0.01" required placeholder="0"></div>
+<div class="form-group"><label for="pPrice">Selling price (UGX) *</label><input class="field" id="pPrice" type="number" min="0" step="0.01" required placeholder="0"></div>
+<div class="form-group"><label for="pStock">Opening stock *</label><input class="field" id="pStock" type="number" min="0" step="0.001" required placeholder="0"></div>
+<div class="form-group"><label for="pReorder">Reorder level</label><input class="field" id="pReorder" type="number" min="0" step="0.001" value="5"></div>
+<div class="form-group"><label for="pStatus">Status</label><select class="field" id="pStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+</div><div class="message" id="productMessage" aria-live="polite"></div></div><div class="modal-footer"><button type="button" class="secondary-button" id="cancelProduct">Cancel</button><button type="submit" class="primary-button">Save product</button></div></form></div></div>
 
-    <div class="nav-label">MANAGEMENT</div>
-    <nav class="nav-list">
-      <button class="nav-item" data-page="expenses"><span class="nav-icon">↗</span>Expenses</button>
-      <button class="nav-item" data-page="reports"><span class="nav-icon">▥</span>Reports</button>
-      <button class="nav-item" data-page="employees"><span class="nav-icon">♙</span>Employees</button>
-      <button class="nav-item" data-page="audit"><span class="nav-icon">◷</span>Audit Logs</button>
-    </nav>
-
-    <div class="sidebar-bottom">
-      <div class="upgrade-card">
-        <strong>Your business, organised.</strong>
-        <p>Manage your operations from one central workspace.</p>
-      </div>
-      <div class="nav-list">
-        <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span>Settings</button>
-      </div>
-      <div class="sidebar-version">OVHANIMS · VERSION 1.0</div>
-    </div>
-  </aside>
-
-  <div class="overlay" id="overlay"></div>
-
-  <main class="main">
-    <header class="topbar">
-      <div class="top-left">
-        <button class="icon-button menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>
-        <div class="page-title" id="pageTitle">Dashboard</div>
-      </div>
-      <div class="top-right">
-        <button class="icon-button" aria-label="Notifications" title="Notifications">♧</button>
-        <div class="avatar">O</div>
-        <div class="profile-details">
-          <div class="profile-name">Business Owner</div>
-          <div class="profile-role">Workspace administrator</div>
-        </div>
-      </div>
-    </header>
-
-    <div class="content">
-      <section class="section-page active" id="page-dashboard">
-        <div class="welcome">
-          <div>
-            <h2>Welcome to Ovhanims 👋</h2>
-            <p>Here's an overview of your business operations.</p>
-          </div>
-          <div class="date-label" id="todayDate">Today</div>
-        </div>
-
-        <div class="stats">
-          <div class="stat-card">
-            <div class="stat-top">
-              <span class="stat-icon icon-blue">▤</span>
-              <span class="stat-tag">Overview</span>
-            </div>
-            <div class="stat-value">UGX 0</div>
-            <div class="stat-label">Total sales</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-top">
-              <span class="stat-icon icon-green">◈</span>
-              <span class="stat-tag">Catalogue</span>
-            </div>
-            <div class="stat-value">0</div>
-            <div class="stat-label">Products registered</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-top">
-              <span class="stat-icon icon-orange">▦</span>
-              <span class="stat-tag">Stock</span>
-            </div>
-            <div class="stat-value">0</div>
-            <div class="stat-label">Low-stock products</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-top">
-              <span class="stat-icon icon-purple">♙</span>
-              <span class="stat-tag">Customers</span>
-            </div>
-            <div class="stat-value">0</div>
-            <div class="stat-label">Total customers</div>
-          </div>
-        </div>
-
-        <div class="dashboard-grid">
-          <div class="panel">
-            <div class="panel-header">
-              <div>
-                <h3>Sales overview</h3>
-                <div class="panel-subtitle">Your sales activity at a glance</div>
-              </div>
-              <select class="select-small" aria-label="Chart period">
-                <option>This week</option>
-                <option>This month</option>
-                <option>This year</option>
-              </select>
-            </div>
-            <div class="chart">
-              <div class="bar-group"><div class="bar" style="height:35%"></div><span class="bar-label">Mon</span></div>
-              <div class="bar-group"><div class="bar secondary" style="height:60%"></div><span class="bar-label">Tue</span></div>
-              <div class="bar-group"><div class="bar" style="height:45%"></div><span class="bar-label">Wed</span></div>
-              <div class="bar-group"><div class="bar secondary" style="height:75%"></div><span class="bar-label">Thu</span></div>
-              <div class="bar-group"><div class="bar" style="height:55%"></div><span class="bar-label">Fri</span></div>
-              <div class="bar-group"><div class="bar secondary" style="height:90%"></div><span class="bar-label">Sat</span></div>
-              <div class="bar-group"><div class="bar" style="height:40%"></div><span class="bar-label">Sun</span></div>
-            </div>
-            <div class="panel-subtitle" style="margin-top:15px">Illustrative chart — actual figures will appear after database connection.</div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-header">
-              <div>
-                <h3>Quick actions</h3>
-                <div class="panel-subtitle">Get things done faster</div>
-              </div>
-            </div>
-            <div class="quick-list">
-              <button class="quick-action" data-goto="pos">
-                <span class="quick-icon">＋</span>
-                <span><strong>New sale</strong><small>Open the point of sale</small></span>
-              </button>
-              <button class="quick-action" data-goto="products">
-                <span class="quick-icon">◈</span>
-                <span><strong>Add product</strong><small>Manage your catalogue</small></span>
-              </button>
-              <button class="quick-action" data-goto="inventory">
-                <span class="quick-icon">▦</span>
-                <span><strong>Check inventory</strong><small>Review stock levels</small></span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-header">
-            <div>
-              <h3>Recent transactions</h3>
-              <div class="panel-subtitle">Your latest business activity</div>
-            </div>
-            <button class="primary-button" data-goto="sales">View sales</button>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>TRANSACTION</th><th>CUSTOMER</th><th>DATE</th><th>AMOUNT</th><th>STATUS</th></tr>
-              </thead>
-              <tbody>
-                <tr><td>No transactions yet</td><td>—</td><td>—</td><td>UGX 0</td><td><span class="status status-pending">Awaiting setup</span></td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section id="otherPages"></section>
-    </div>
-  </main>
-</div>
+<div class="modal-backdrop" id="adjustModal" role="dialog" aria-modal="true" aria-labelledby="adjustTitle">
+<div class="modal"><div class="modal-header"><h3 id="adjustTitle">Adjust stock</h3><button class="modal-close" id="closeAdjustModal" aria-label="Close">×</button></div>
+<form id="adjustForm"><div class="modal-body"><p class="hint" id="adjustProductName" style="margin-bottom:15px"></p><div class="form-grid">
+<div class="form-group"><label for="adjustType">Adjustment type</label><select class="field" id="adjustType"><option value="add">Add stock</option><option value="remove">Remove stock</option><option value="set">Set exact stock quantity</option></select></div>
+<div class="form-group"><label for="adjustQty">Quantity *</label><input class="field" id="adjustQty" type="number" min="0.001" step="0.001" required></div>
+<div class="form-group full"><label for="adjustReason">Reason *</label><input class="field" id="adjustReason" maxlength="160" required placeholder="e.g. Physical stock count correction"></div>
+</div><div class="message" id="adjustMessage" aria-live="polite"></div></div><div class="modal-footer"><button type="button" class="secondary-button" id="cancelAdjust">Cancel</button><button type="submit" class="primary-button">Save adjustment</button></div></form></div></div>
 
 <script>
-  const pageNames = {
-    dashboard: "Dashboard",
-    sales: "Sales",
-    pos: "Point of Sale",
-    products: "Products",
-    inventory: "Inventory",
-    purchases: "Purchases",
-    suppliers: "Suppliers",
-    customers: "Customers",
-    expenses: "Expenses",
-    reports: "Reports",
-    employees: "Employees",
-    audit: "Audit Logs",
-    settings: "Settings"
-  };
+"use strict";
+const STORAGE_KEY="ovhanims_local_products_v1";
+const MOVEMENTS_KEY="ovhanims_local_movements_v1";
+const AUDIT_KEY="ovhanims_local_audit_v1";
+const pageNames={dashboard:"Dashboard",sales:"Sales",pos:"Point of Sale",products:"Products",inventory:"Inventory",purchases:"Purchases",suppliers:"Suppliers",customers:"Customers",expenses:"Expenses",reports:"Reports",employees:"Employees",audit:"Audit Logs",settings:"Settings"};
+const $=id=>document.getElementById(id);
+let products=load(STORAGE_KEY,[]);
+let movements=load(MOVEMENTS_KEY,[]);
+let audit=load(AUDIT_KEY,[]);
+let editingId=null,adjustingId=null;
+function load(key,fallback){try{const value=JSON.parse(localStorage.getItem(key));return Array.isArray(value)?value:fallback}catch(e){return fallback}}
+function saveAll(){localStorage.setItem(STORAGE_KEY,JSON.stringify(products));localStorage.setItem(MOVEMENTS_KEY,JSON.stringify(movements));localStorage.setItem(AUDIT_KEY,JSON.stringify(audit))}
+function uid(){return "P"+Date.now().toString(36)+Math.random().toString(36).slice(2,7).toUpperCase()}
+function money(value){return "UGX "+Number(value||0).toLocaleString("en-UG",{maximumFractionDigits:2})}
+function stamp(){return new Date().toISOString()}
+function dateText(value){return new Date(value).toLocaleString()}
+function log(action,details){audit.unshift({id:uid(),action,details,date:stamp()});audit=audit.slice(0,500)}
+function safe(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function navigate(page){if(!pageNames[page])return;document.querySelectorAll(".section-page").forEach(s=>s.classList.remove("active"));$("page-"+page)?.classList.add("active");document.querySelectorAll(".nav-item[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("pageTitle").textContent=pageNames[page];closeMenu();window.scrollTo({top:0,behavior:"smooth"});if(page==="products")renderProducts();if(page==="inventory")renderInventory();if(page==="dashboard")renderDashboard()}
+document.querySelectorAll(".nav-item[data-page]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.page)));
+document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.goto)));
+const sidebar=$("sidebar"),overlay=$("overlay");
+function closeMenu(){sidebar.classList.remove("open");overlay.classList.remove("show")}
+$("menuToggle").addEventListener("click",()=>{sidebar.classList.toggle("open");overlay.classList.toggle("show")});overlay.addEventListener("click",closeMenu);
+$("todayDate").textContent=new Intl.DateTimeFormat("en",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date());
 
-  const pageDescriptions = {
-    sales: "Review, manage and retrieve business sales and receipts.",
-    pos: "Create sales, add products, adjust transaction prices and prepare receipts.",
-    products: "Manage your product catalogue, prices, categories and barcodes.",
-    inventory: "Monitor stock levels, stock movements, branches and warehouses.",
-    purchases: "Manage purchase orders and incoming stock.",
-    suppliers: "Keep track of suppliers and supplier transactions.",
-    customers: "Manage customer details and purchase histories.",
-    expenses: "Record and monitor business expenses.",
-    reports: "Analyse sales, inventory, expenses and business performance.",
-    employees: "Manage employees, roles and access permissions.",
-    audit: "Review important business activities and changes.",
-    settings: "Configure your business profile, currency, branches and preferences."
-  };
+function renderProducts(){
+ const query=$("productSearch").value.trim().toLowerCase(),cat=$("categoryFilter").value,status=$("productStatusFilter").value;
+ const rows=products.filter(p=>(!query||[p.name,p.sku,p.category].some(v=>String(v||"").toLowerCase().includes(query)))&&(!cat||p.category===cat)&&(!status||p.status===status));
+ $("productCount").textContent=`${rows.length} of ${products.length} product${products.length===1?"":"s"}`;
+ const body=$("productsTable");
+ if(!rows.length){body.innerHTML=`<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">◈</div><h3>${products.length?"No matching products":"Your catalogue is empty"}</h3><p>${products.length?"Try another search or filter.":"Add your first product to begin building your catalogue."}</p></div></td></tr>`;return}
+ body.innerHTML=rows.map(p=>`<tr><td>${safe(p.name)}<div class="hint">${safe(p.unit)}</div></td><td>${safe(p.sku||"—")}</td><td>${safe(p.category||"Uncategorised")}</td><td>${money(p.price)}</td><td>${Number(p.stock).toLocaleString()} ${safe(p.unit)}</td><td><span class="badge ${p.status==="active"?"badge-green":"badge-grey"}">${safe(p.status)}</span></td><td><div class="table-actions"><button class="small-button" data-edit="${p.id}">Edit</button><button class="small-button" data-delete="${p.id}">Delete</button></div></td></tr>`).join("");
+ body.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>openProduct(b.dataset.edit)));
+ body.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>deleteProduct(b.dataset.delete)));
+}
+function refreshCategories(){const selected=$("categoryFilter").value;const cats=[...new Set(products.map(p=>p.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b));$("categoryFilter").innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option value="${safe(c)}">${safe(c)}</option>`).join("");if(cats.includes(selected))$("categoryFilter").value=selected}
+function openProduct(id=null){editingId=id;const p=products.find(x=>x.id===id);$("productModalTitle").textContent=p?"Edit product":"Add product";$("productForm").reset();$("productMessage").textContent="";$("productMessage").className="message";$("pName").value=p?.name||"";$("pSku").value=p?.sku||"";$("pCategory").value=p?.category||"";$("pUnit").value=p?.unit||"piece";$("pCost").value=p?.cost??"";$("pPrice").value=p?.price??"";$("pStock").value=p?.stock??0;$("pReorder").value=p?.reorder??5;$("pStatus").value=p?.status||"active";$("pStock").disabled=!!p;$("pStock").title=p?"Use Inventory > Adjust to change existing stock.":"";$("productModal").classList.add("show");$("pName").focus()}
+function closeProduct(){ $("productModal").classList.remove("show");editingId=null;$("pStock").disabled=false}
+$("addProductBtn").addEventListener("click",()=>openProduct());$("closeProductModal").addEventListener("click",closeProduct);$("cancelProduct").addEventListener("click",closeProduct);$("productModal").addEventListener("click",e=>{if(e.target===$("productModal"))closeProduct()});
+$("productForm").addEventListener("submit",e=>{e.preventDefault();const name=$("pName").value.trim(),sku=$("pSku").value.trim(),category=$("pCategory").value.trim();const cost=Number($("pCost").value),price=Number($("pPrice").value),stock=Number($("pStock").value),reorder=Number($("pReorder").value);const msg=$("productMessage");if(!name||![cost,price,stock,reorder].every(Number.isFinite)||cost<0||price<0||stock<0||reorder<0){msg.textContent="Please enter valid product details and non-negative amounts.";msg.className="message error";return}if(sku&&products.some(p=>p.sku.toLowerCase()===sku.toLowerCase()&&p.id!==editingId)){msg.textContent="That SKU/barcode is already assigned to another product.";msg.className="message error";return}
+ if(editingId){const p=products.find(x=>x.id===editingId);Object.assign(p,{name,sku,category,unit:$("pUnit").value,cost,price,reorder,status:$("pStatus").value,updatedAt:stamp()});log("Product updated",name)}else{const p={id:uid(),name,sku,category,unit:$("pUnit").value,cost,price,stock,reorder,status:$("pStatus").value,createdAt:stamp()};products.unshift(p);movements.unshift({id:uid(),productId:p.id,productName:name,type:"Opening stock",change:stock,balance:stock,reason:"Opening stock on product creation",date:stamp()});log("Product created",name)}
+ saveAll();closeProduct();refreshCategories();renderProducts();renderInventory();renderDashboard();
+});
+function deleteProduct(id){const p=products.find(x=>x.id===id);if(!p)return;if(!confirm(`Delete "${p.name}" from the local catalogue? Existing stock history will remain.`))return;products=products.filter(x=>x.id!==id);log("Product deleted",p.name);saveAll();refreshCategories();renderProducts();renderInventory();renderDashboard()}
+$("productSearch").addEventListener("input",renderProducts);$("categoryFilter").addEventListener("change",renderProducts);$("productStatusFilter").addEventListener("change",renderProducts);
 
-  const otherPages = document.getElementById("otherPages");
-
-  Object.entries(pageNames).forEach(([key, name]) => {
-    if (key === "dashboard") return;
-
-    const section = document.createElement("section");
-    section.className = "section-page";
-    section.id = "page-" + key;
-    section.innerHTML = `
-      <div class="welcome">
-        <div>
-          <h2>${name}</h2>
-          <p>${pageDescriptions[key]}</p>
-        </div>
-      </div>
-      <div class="panel">
-        <div class="empty-state">
-          <div class="empty-icon">✦</div>
-          <h3>${name} workspace</h3>
-          <p>This module is prepared for development.<br>
-          Its functional tools and database connection will be added in the next stages.</p>
-        </div>
-      </div>`;
-    otherPages.appendChild(section);
-  });
-
-  function navigate(page) {
-    if (!pageNames[page]) return;
-
-    document.querySelectorAll(".section-page").forEach(section => {
-      section.classList.remove("active");
-    });
-
-    const target = document.getElementById("page-" + page);
-    if (target) target.classList.add("active");
-
-    document.querySelectorAll(".nav-item").forEach(button => {
-      button.classList.toggle("active", button.dataset.page === page);
-    });
-
-    document.getElementById("pageTitle").textContent = pageNames[page];
-    closeMenu();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  document.querySelectorAll(".nav-item[data-page]").forEach(button => {
-    button.addEventListener("click", () => navigate(button.dataset.page));
-  });
-
-  document.querySelectorAll("[data-goto]").forEach(button => {
-    button.addEventListener("click", () => navigate(button.dataset.goto));
-  });
-
-  const sidebar = document.getElementById("sidebar");
-  const overlay = document.getElementById("overlay");
-
-  function closeMenu() {
-    sidebar.classList.remove("open");
-    overlay.classList.remove("show");
-  }
-
-  document.getElementById("menuToggle").addEventListener("click", () => {
-    sidebar.classList.toggle("open");
-    overlay.classList.toggle("show");
-  });
-
-  overlay.addEventListener("click", closeMenu);
-
-  document.getElementById("todayDate").textContent =
-    new Intl.DateTimeFormat("en", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric"
-    }).format(new Date());
+function stockState(p){if(Number(p.stock)<=0)return"out";if(Number(p.stock)<=Number(p.reorder))return"low";return"healthy"}
+function renderInventory(){const q=$("inventorySearch").value.trim().toLowerCase(),filter=$("stockFilter").value;const rows=products.filter(p=>(!q||[p.name,p.sku].some(v=>String(v||"").toLowerCase().includes(q)))&&(!filter||stockState(p)===filter));$("invProductCount").textContent=products.length;$("invUnits").textContent=products.reduce((s,p)=>s+Number(p.stock||0),0).toLocaleString();$("invLow").textContent=products.filter(p=>stockState(p)!=="healthy").length;const body=$("inventoryTable");if(!rows.length){body.innerHTML=`<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">▦</div><h3>No inventory records found</h3><p>Add products first, or change your search and filters.</p></div></td></tr>`}else{body.innerHTML=rows.map(p=>{const state=stockState(p);return `<tr><td>${safe(p.name)}</td><td>${safe(p.sku||"—")}</td><td>${Number(p.stock).toLocaleString()} ${safe(p.unit)}</td><td>${Number(p.reorder).toLocaleString()} ${safe(p.unit)}</td><td><span class="badge ${state==="healthy"?"badge-green":state==="low"?"badge-orange":"badge-red"}">${state==="healthy"?"In stock":state==="low"?"Low stock":"Out of stock"}</span></td><td><button class="small-button" data-adjust="${p.id}">Adjust stock</button></td></tr>`}).join("");body.querySelectorAll("[data-adjust]").forEach(b=>b.addEventListener("click",()=>openAdjust(b.dataset.adjust)))}
+ renderMovements();renderDashboard()}
+$("inventorySearch").addEventListener("input",renderInventory);$("stockFilter").addEventListener("change",renderInventory);
+function openAdjust(id){const p=products.find(x=>x.id===id);if(!p)return;adjustingId=id;$("adjustProductName").textContent=`${p.name} · Current stock: ${Number(p.stock).toLocaleString()} ${p.unit}`;$("adjustForm").reset();$("adjustMessage").textContent="";$("adjustMessage").className="message";$("adjustModal").classList.add("show")}
+function closeAdjust(){$("adjustModal").classList.remove("show");adjustingId=null}
+$("closeAdjustModal").addEventListener("click",closeAdjust);$("cancelAdjust").addEventListener("click",closeAdjust);$("adjustModal").addEventListener("click",e=>{if(e.target===$("adjustModal"))closeAdjust()});
+$("adjustForm").addEventListener("submit",e=>{e.preventDefault();const p=products.find(x=>x.id===adjustingId);if(!p)return;const type=$("adjustType").value,qty=Number($("adjustQty").value),reason=$("adjustReason").value.trim(),msg=$("adjustMessage");if(!Number.isFinite(qty)||qty<=0||!reason){msg.textContent="Enter a quantity greater than zero and a reason.";msg.className="message error";return}let next=type==="add"?Number(p.stock)+qty:type==="remove"?Number(p.stock)-qty:qty;if(next<0){msg.textContent="This adjustment would make stock negative. Check the quantity.";msg.className="message error";return}const change=next-Number(p.stock);p.stock=next;p.updatedAt=stamp();movements.unshift({id:uid(),productId:p.id,productName:p.name,type:type==="add"?"Stock added":type==="remove"?"Stock removed":"Stock count correction",change,balance:next,reason,date:stamp()});log("Stock adjusted",`${p.name}: ${change>0?"+":""}${change} (${reason})`);saveAll();closeAdjust();renderInventory();renderProducts();renderDashboard()});
+function renderMovements(){const body=$("movementsTable");if(!movements.length){body.innerHTML='<tr><td colspan="6">No stock movements recorded yet.</td></tr>';return}body.innerHTML=movements.slice(0,100).map(m=>`<tr><td>${safe(dateText(m.date))}</td><td>${safe(m.productName)}</td><td>${safe(m.type)}</td><td>${Number(m.change)>0?"+":""}${Number(m.change).toLocaleString()}</td><td>${Number(m.balance).toLocaleString()}</td><td>${safe(m.reason)}</td></tr>`).join("")}
+$("viewMovementsBtn").addEventListener("click",()=>{$("movementPanel").style.display="block";$("movementPanel").scrollIntoView({behavior:"smooth",block:"start"})});$("hideMovementsBtn").addEventListener("click",()=>$("movementPanel").style.display="none");
+function renderDashboard(){$("dashProducts").textContent=products.length;$("dashLowStock").textContent=products.filter(p=>stockState(p)!=="healthy").length;$("dashStockUnits").textContent=products.reduce((s,p)=>s+Number(p.stock||0),0).toLocaleString();$("dashCategories").textContent=new Set(products.map(p=>p.category).filter(Boolean)).size;$("dashInventoryValue").textContent=money(products.reduce((s,p)=>s+Number(p.cost||0)*Number(p.stock||0),0));const body=$("recentActivity");if(!movements.length){body.innerHTML='<tr><td colspan="4"><div class="empty-state"><div class="empty-icon">▦</div><h3>No stock activity yet</h3><p>Add a product or record a stock adjustment to see activity here.</p></div></td></tr>';return}body.innerHTML=movements.slice(0,5).map(m=>`<tr><td>${safe(m.productName)}</td><td>${safe(m.type)}</td><td>${Number(m.change)>0?"+":""}${Number(m.change).toLocaleString()}</td><td>${safe(dateText(m.date))}</td></tr>`).join("")}
+renderProducts();renderInventory();renderDashboard();
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeProduct();closeAdjust();closeMenu()}});
 </script>
 </body>
 </html>
