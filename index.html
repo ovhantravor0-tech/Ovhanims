@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+  <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -159,6 +159,27 @@
       </div><div class="settings-actions"><button class="primary-button" type="submit">Save profile locally</button><button class="secondary-button" type="button" id="registrationInfoBtn">Registration status</button></div><div class="settings-status" id="accountSettingsStatus" aria-live="polite"></div>
       <p class="hint" style="margin-top:12px">Do not enter a password here. Password creation, password reset, email verification, sign-in and secure session management belong to Supabase Authentication and are not simulated or stored in this browser.</p>
     </form>
+    <div class="settings-card" id="authSettingsCard">
+      <h3>Secure account access</h3>
+      <p class="settings-desc">Create an Ovhanims account or sign in. New accounts must confirm their email address before using a verified session.</p>
+      <div class="account-banner">
+        <div><strong id="authSessionTitle">Checking account connection…</strong><p id="authSessionText">Authentication is provided by Supabase. Your existing products and sales remain stored locally on this device for now.</p></div>
+        <span class="settings-chip" id="authSessionBadge">CHECKING</span>
+      </div>
+      <div class="settings-fields">
+        <div class="form-group full"><label for="authEmail">Email address</label><input class="field" id="authEmail" type="email" autocomplete="email" maxlength="160" placeholder="you@example.com"></div>
+        <div class="form-group full"><label for="authPassword">Password</label><input class="field" id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters"></div>
+      </div>
+      <div class="settings-actions">
+        <button class="primary-button" type="button" id="authSignUpBtn">Create account</button>
+        <button class="secondary-button" type="button" id="authSignInBtn">Sign in</button>
+        <button class="secondary-button" type="button" id="authResetBtn">Reset password</button>
+        <button class="primary-button" type="button" id="authUpdatePasswordBtn" hidden>Set new password</button>
+        <button class="danger-button" type="button" id="authSignOutBtn" hidden>Sign out</button>
+      </div>
+      <div class="settings-status" id="authMessage" aria-live="polite"></div>
+      <p class="hint" style="margin-top:10px">Email confirmation links are configured to return to https://ovhanims.ovhanims.workers.dev. Never share your password with anyone.</p>
+    </div>
     <form class="settings-card" id="regionalSettingsForm">
       <h3>Regional & display preferences</h3><p class="settings-desc">Choose how amounts, dates and quantities appear in your workspace.</p>
       <div class="settings-fields">
@@ -301,7 +322,7 @@ saveSettingsGroup("accountSettingsForm",{setOwnerName:"ownerName",setOwnerEmail:
 saveSettingsGroup("regionalSettingsForm",{setCurrency:"currency",setLanguage:"language",setTimezone:"timezone",setDateFormat:"dateFormat",setNumberFormat:"numberFormat",setDecimalPlaces:"decimalPlaces"},{},"regionalSettingsStatus");
 saveSettingsGroup("operationsSettingsForm",{setReceiptPrefix:"receiptPrefix",setLowStockDefault:"lowStockDefault",setTaxLabel:"taxLabel",setTaxRate:"taxRate",setReceiptFooter:"receiptFooter"},{setAllowPriceEdit:"allowPriceEdit",setPriceChangeReason:"priceChangeReason",setStockWarnings:"stockWarnings",setPreventNegative:"preventNegative"},"operationsSettingsStatus");
 saveSettingsGroup("notificationsSettingsForm",{}, {notifyLowStock:"notifyLowStock",notifyOutStock:"notifyOutStock",notifyDailySummary:"notifyDailySummary",notifyPurchases:"notifyPurchases"},"notificationsSettingsStatus");
-$("registrationInfoBtn").addEventListener("click",()=>setSettingStatus("accountSettingsStatus","Registration is not active yet. Supabase will provide secure sign-up, email verification, sign-in and password recovery.","err"));
+$("registrationInfoBtn").addEventListener("click",()=>{$("authSettingsCard").scrollIntoView({behavior:"smooth",block:"center"});$("authEmail").focus()});
 function updateDataSummary(){const el=$("dataRecordSummary");if(el)el.textContent=`${products.length} products · ${movements.length} stock movements · ${sales.length} saved sales · ${audit.length} local audit entries`}
 function downloadBlob(name,type,content){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)}
 $("exportDataBtn").addEventListener("click",()=>{const payload={application:"Ovhanims",exportedAt:stamp(),settings:workspaceSettings,products,movements,sales,audit};downloadBlob("ovhanims-local-backup.json","application/json",JSON.stringify(payload,null,2));setSettingStatus("dataSettingsStatus","Local data export prepared. Keep the file somewhere safe.")});
@@ -330,10 +351,10 @@ function addSaleProduct(){const id=selectedSaleProductId,p=products.find(x=>x.id
 function nextReceiptNumber(){const prefix=(workspaceSettings.receiptPrefix||"OVH").replace(/[^a-z0-9-]/gi,"").slice(0,12)||"OVH";return prefix+"-"+new Date().toISOString().replace(/[-:TZ.]/g,"").slice(2,14)+"-"+(sales.length+1).toString().padStart(4,"0")}
 function buildReceiptHtml(sale){const business=sale.businessSnapshot||workspaceSettings;const receiptMoney=value=>(sale.currency||"UGX")+" "+Number(value||0).toLocaleString(business.numberFormat||"en-UG",{maximumFractionDigits:Number(business.decimalPlaces??2)});const rows=sale.items.map(i=>`<tr><td>${safe(i.name)}<br><small>${Number(i.qty)} × ${receiptMoney(i.price)}</small></td><td style="text-align:right">${receiptMoney(i.qty*i.price)}</td></tr>`).join("");return `<!doctype html><html><head><meta charset="utf-8"><title>Receipt ${safe(sale.receiptNo)}</title><style>body{font:14px Arial,sans-serif;color:#111;margin:24px}main{max-width:420px;margin:auto}h1,h2,p{text-align:center;margin:5px 0}h1{font-size:21px}h2{font-size:16px}small{color:#555}table{width:100%;border-collapse:collapse;margin:18px 0}td{padding:9px 3px;border-bottom:1px solid #ddd;vertical-align:top}.totals div{display:flex;justify-content:space-between;padding:5px 0}.grand{font-size:18px;font-weight:bold;border-top:2px solid #111;margin-top:7px;padding-top:10px}.status{text-align:center;font-weight:bold;margin:14px 0}.foot{text-align:center;margin-top:20px;font-size:12px}@media print{body{margin:0}}</style></head><body><main><h1>${safe(business.businessName||"Ovhanims Business")}</h1><p>${safe(business.businessAddress||"")}</p><p>${safe(business.businessPhone||"")}</p><h2>RECEIPT</h2><p>${safe(sale.receiptNo)}</p><p>${safe(dateText(sale.date))}</p><p>Customer: ${safe(sale.customer||"Walk-in customer")}</p><table>${rows}</table><div class="totals"><div><span>Subtotal</span><b>${receiptMoney(sale.subtotal)}</b></div><div><span>Discount</span><b>− ${receiptMoney(sale.discount)}</b></div><div><span>${safe(sale.taxLabel||business.taxLabel||"Tax")}</span><b>${receiptMoney(sale.tax)}</b></div><div class="grand"><span>Total</span><b>${receiptMoney(sale.total)}</b></div></div><p class="status">${sale.paymentStatus==="paid"?"PAID":"NOT PAID"}</p>${sale.notes?`<p>${safe(sale.notes)}</p>`:""}<p class="foot">${safe(business.receiptFooter||"Thank you.")}</p></main><script>window.onload=()=>window.print()<\/script></body></html>`}
 function printSale(sale){const w=window.open("","_blank","width=520,height=720");if(!w){saleMessage("Your browser blocked the receipt window. Allow pop-ups for this site and try again.",true);return}w.document.open();w.document.write(buildReceiptHtml(sale));w.document.close()}
-function saveCurrentSale(shouldPrint){if(!newSaleItems.length){saleMessage("Add at least one product before saving.",true);return}const t=saleTotals();if(!Number.isFinite(t.total)||t.total<0){saleMessage("Check the sale amounts and discount.",true);return}for(const item of newSaleItems){const p=products.find(x=>x.id===item.productId);if(!p){saleMessage(`${item.name} is no longer in the product catalogue.`,true);return}if(workspaceSettings.preventNegative!==false&&Number(item.qty)>Number(p.stock||0)){saleMessage(`Insufficient stock for ${item.name}. Available: ${p.stock}.`,true);return}}
+function saveCurrentSale(shouldPrint){if(!newSaleItems.length){saleMessage("Add at least one product before saving.",true);return}const t=saleTotals();if(!Number.isFinite(t.total)||t.total<0){saleMessage("Check the sale amounts and discount.",true);return}for(const item of newSaleItems){const p=products.find(x=>x.id===item.productId);if(!p){saleMessage(`${item.name} is no longer in the product catalogue.`,true);return}if(Number(item.qty)>Number(p.stock||0)){saleMessage(`Insufficient stock for ${item.name}. Available: ${p.stock}. This sale cannot be saved until the quantity is corrected.`,true);return}}
  const sale={id:uid(),receiptNo:nextReceiptNumber(),date:stamp(),customer:$("saleCustomer").value.trim(),items:newSaleItems.map(x=>({...x})),subtotal:t.subtotal,discount:t.discount,tax:t.tax,total:t.total,paymentStatus:$("salePaymentStatus").value,notes:$("saleNotes").value.trim(),currency:workspaceSettings.currency||"UGX",taxRate:Number(workspaceSettings.taxRate)||0,taxLabel:workspaceSettings.taxLabel||"Tax",businessSnapshot:{businessName:workspaceSettings.businessName,businessAddress:workspaceSettings.businessAddress,businessPhone:workspaceSettings.businessPhone,receiptFooter:workspaceSettings.receiptFooter,taxLabel:workspaceSettings.taxLabel,numberFormat:workspaceSettings.numberFormat,decimalPlaces:workspaceSettings.decimalPlaces}};
  for(const item of sale.items){const p=products.find(x=>x.id===item.productId);p.stock=Number(p.stock)-Number(item.qty);p.updatedAt=stamp();movements.unshift({id:uid(),productId:p.id,productName:p.name,type:"Sale",change:-Number(item.qty),balance:p.stock,reason:`Sale ${sale.receiptNo}`,date:stamp()})}
- sales.unshift(sale);log("Sale saved",`${sale.receiptNo} · ${receiptMoney(sale.total)} · ${sale.paymentStatus}`);saveAll();newSaleItems=[];$("saleCustomer").value="";$("saleDiscount").value="0";$("saleDiscountType").value="amount";$("salePaymentStatus").value="paid";$("saleNotes").value="";renderSaleCart();refreshSaleProductOptions();renderSales();renderInventory();renderProducts();renderDashboard();updateDataSummary();saleMessage(`Receipt ${sale.receiptNo} saved on this device.`);if(shouldPrint)printSale(sale)}
+ sales.unshift(sale);log("Sale saved",`${sale.receiptNo} · ${receiptMoney(sale.total)} · ${sale.paymentStatus}`);saveAll();newSaleItems=[];$("saleCustomer").value="";$("saleDiscount").value="0";$("saleDiscountType").value="amount";$("salePaymentStatus").value="paid";$("saleNotes").value="";renderSaleCart();refreshSaleProductOptions();renderSales();renderInventory();renderProducts();renderDashboard();updateDataSummary();const lowAfterSale=sale.items.map(item=>products.find(p=>p.id===item.productId)).filter(p=>p&&workspaceSettings.stockWarnings!==false&&Number(p.stock)<=Number(p.reorder));saleMessage(lowAfterSale.length?`Receipt ${sale.receiptNo} saved. Low-stock warning: ${lowAfterSale.map(p=>`${p.name} (${p.stock} ${p.unit} remaining)`).join("; ")}.`:`Receipt ${sale.receiptNo} saved on this device.`);if(shouldPrint)printSale(sale)}
 function renderSales(){const body=$("salesTable");if(!body)return;const q=($("salesSearch")?.value||"").trim().toLowerCase(),filter=$("salesPaymentFilter")?.value||"",start=$("reportStartDate")?.value||"",end=$("reportEndDate")?.value||"";const rows=sales.filter(s=>{const d=new Date(s.date),day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;return(!q||[s.receiptNo,s.customer].some(v=>String(v||"").toLowerCase().includes(q)))&&(!filter||s.paymentStatus===filter)&&(!start||day>=start)&&(!end||day<=end)});const total=rows.reduce((sum,s)=>sum+Number(s.total||0),0);const summary=$("reportRangeSummary");if(summary){const range=start||end?`${start||"Beginning"} to ${end||"Today"}`:"all dates";summary.textContent=`Showing ${rows.length} receipt${rows.length===1?"":"s"} for ${range} · Total sales: ${money(total)}`}$ ("salesCount").textContent=`${rows.length} of ${sales.length} saved sales`;if(!rows.length){body.innerHTML='<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">▤</div><h3>No saved sales found</h3><p>Save a receipt from New Sale. You can search receipts here later.</p></div></td></tr>';return}body.innerHTML=rows.map(s=>`<tr><td>${safe(s.receiptNo)}</td><td>${safe(dateText(s.date))}</td><td>${safe(s.customer||"Walk-in")}</td><td>${s.items.length}</td><td>${money(s.total)}</td><td><span class="badge ${s.paymentStatus==="paid"?"badge-green":"badge-orange"}">${s.paymentStatus==="paid"?"Paid":"Not paid"}</span></td><td><div class="table-actions"><button class="small-button" data-print-sale="${s.id}">Print</button><button class="small-button" data-view-sale="${s.id}">View</button></div></td></tr>`).join("");body.querySelectorAll("[data-print-sale]").forEach(b=>b.addEventListener("click",()=>{const sale=sales.find(x=>x.id===b.dataset.printSale);if(sale)printSale(sale)}));body.querySelectorAll("[data-view-sale]").forEach(b=>b.addEventListener("click",()=>{const sale=sales.find(x=>x.id===b.dataset.viewSale);if(sale)alert(`${sale.receiptNo}\nCustomer: ${sale.customer||"Walk-in"}\nItems: ${sale.items.map(x=>`${x.name} × ${x.qty}`).join(", ")}\nTotal: ${receiptMoney(sale.total)}\nPayment: ${sale.paymentStatus}`)}))}
 $("saleAddProductBtn").addEventListener("click",addSaleProduct);$("saleProductSearch").addEventListener("input",()=>{selectedSaleProductId="";renderSaleProductSuggestions();const exact=activeSaleProducts().find(p=>p.name.toLowerCase()===$("saleProductSearch").value.trim().toLowerCase()||String(p.sku||"").toLowerCase()===$("saleProductSearch").value.trim().toLowerCase());if(exact){selectedSaleProductId=exact.id;$("saleQtyUnit").textContent=productUnitLabel(exact.unit)}});$("saleProductSearch").addEventListener("focus",renderSaleProductSuggestions);$("saleProductSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const first=$("saleProductSuggestions").querySelector("[data-pick-sale-product]");if(first)first.click();else addSaleProduct()}if(e.key==="Escape")$("saleProductSuggestions").hidden=true});document.addEventListener("click",e=>{if(!e.target.closest(".sale-product-picker"))$("saleProductSuggestions").hidden=true});$("clearSaleBtn").addEventListener("click",()=>{if(!newSaleItems.length)return;if(confirm("Remove all items from this unsaved sale?")){newSaleItems=[];renderSaleCart();saleMessage("Unsaved sale cleared.")}});$("saleDiscount").addEventListener("input",updateSaleTotals);$("saleDiscountType").addEventListener("change",updateSaleTotals);$("salePaymentStatus").addEventListener("change",updateSaleTotals);$("saveSaleOnlyBtn").addEventListener("click",()=>saveCurrentSale(false));$("savePrintSaleBtn").addEventListener("click",()=>saveCurrentSale(true));$("salesSearch").addEventListener("input",renderSales);$("salesPaymentFilter").addEventListener("change",renderSales);$("reportStartDate").addEventListener("change",()=>{if($("reportEndDate").value&&$("reportStartDate").value>$("reportEndDate").value){$("reportEndDate").value=$("reportStartDate").value}renderSales()});$("reportEndDate").addEventListener("change",()=>{if($("reportStartDate").value&&$("reportEndDate").value<$("reportStartDate").value){$("reportStartDate").value=$("reportEndDate").value}renderSales()});$("clearReportDates").addEventListener("click",()=>{$("reportStartDate").value="";$("reportEndDate").value="";renderSales()});
 refreshSaleProductOptions();renderSaleCart();renderSales();
@@ -371,6 +392,130 @@ function renderMovements(){const body=$("movementsTable");if(!movements.length){
 $("viewMovementsBtn").addEventListener("click",()=>{$("movementPanel").style.display="block";$("movementPanel").scrollIntoView({behavior:"smooth",block:"start"})});$("hideMovementsBtn").addEventListener("click",()=>$("movementPanel").style.display="none");
 function renderDashboard(){$("dashProducts").textContent=products.length;const dashSalesEl=$("dashSales");if(dashSalesEl)dashSalesEl.textContent=money(sales.reduce((sum,s)=>sum+Number(s.total||0),0));const dashCustomersEl=$("dashCustomers");if(dashCustomersEl)dashCustomersEl.textContent=new Set(sales.map(s=>s.customer).filter(Boolean)).size;$("dashLowStock").textContent=products.filter(p=>stockState(p)!=="healthy").length;$("dashStockUnits").textContent=products.reduce((s,p)=>s+Number(p.stock||0),0).toLocaleString();$("dashCategories").textContent=new Set(products.map(p=>p.category).filter(Boolean)).size;$("dashInventoryValue").textContent=money(products.reduce((s,p)=>s+Number(p.cost||0)*Number(p.stock||0),0));const body=$("recentActivity");if(!movements.length){body.innerHTML='<tr><td colspan="4"><div class="empty-state"><div class="empty-icon">▦</div><h3>No stock activity yet</h3><p>Add a product or record a stock adjustment to see activity here.</p></div></td></tr>';return}body.innerHTML=movements.slice(0,5).map(m=>`<tr><td>${safe(m.productName)}</td><td>${safe(m.type)}</td><td>${Number(m.change)>0?"+":""}${Number(m.change).toLocaleString()}</td><td>${safe(dateText(m.date))}</td></tr>`).join("")}
 renderProducts();renderInventory();renderDashboard();
+
+// Supabase Authentication: registration, email confirmation, sign-in and recovery.
+// Authentication does not yet synchronise the local inventory or sales with the database.
+const OVHANIMS_REDIRECT_URL = "https://ovhanims.ovhanims.workers.dev";
+let currentAuthSession = null;
+let authRecoveryMode = false;
+function setAuthMessage(message,kind="ok"){
+  const el=$("authMessage");
+  if(!el)return;
+  el.textContent=message;
+  el.className="settings-status "+(kind==="err"?"err":"ok");
+}
+function renderAuthSession(session){
+  currentAuthSession=session||null;
+  const user=session?.user||null;
+  const title=$("authSessionTitle"),desc=$("authSessionText"),badge=$("authSessionBadge");
+  if(user){
+    const verified=!!(user.email_confirmed_at||user.confirmed_at);
+    title.textContent=verified?"Signed in":"Email confirmation required";
+    desc.textContent=verified?`Signed in as ${user.email}. Your local workspace data is still stored on this device.`:`Account created for ${user.email}. Check your inbox and confirm your email address before continuing.`;
+    badge.textContent=verified?"SIGNED IN":"VERIFY EMAIL";
+    $("authSignOutBtn").hidden=false;
+    $("authSignInBtn").disabled=true;
+    $("authSignUpBtn").disabled=true;
+    $("authEmail").value=user.email||$("authEmail").value;
+    const profileName=user.user_metadata?.full_name||workspaceSettings.ownerName||"Account user";
+    document.querySelector(".profile-name").textContent=profileName;
+    document.querySelector(".profile-role").textContent=verified?"Authenticated account":"Email not yet verified";
+    $("accountConnectionTitle").textContent=verified?"Supabase account connected":"Email confirmation pending";
+    $("accountConnectionText").textContent=user.email||"";
+  }else{
+    title.textContent="Not signed in";
+    desc.textContent="Create an account or sign in. Your existing products and sales remain local until database synchronisation is implemented.";
+    badge.textContent="SIGNED OUT";
+    $("authSignOutBtn").hidden=true;
+    $("authSignInBtn").disabled=false;
+    $("authSignUpBtn").disabled=false;
+    document.querySelector(".profile-name").textContent="Business Owner";
+    document.querySelector(".profile-role").textContent="Workspace administrator";
+    $("accountConnectionTitle").textContent="Supabase authentication available";
+    $("accountConnectionText").textContent="Create an account or sign in below. Cloud data sync is a separate next step.";
+  }
+}
+function authInputs(){
+  const email=$("authEmail").value.trim().toLowerCase();
+  const password=$("authPassword").value;
+  if(!email){setAuthMessage("Enter your email address.", "err");return null}
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){setAuthMessage("Enter a valid email address.","err");return null}
+  return {email,password};
+}
+$("authSignUpBtn").addEventListener("click",async()=>{
+  const values=authInputs();if(!values)return;
+  if(values.password.length<8){setAuthMessage("Use a password with at least 8 characters.","err");return}
+  $("authSignUpBtn").disabled=true;setAuthMessage("Creating your account…");
+  try{
+    const {data,error}=await supabaseClient.auth.signUp({
+      email:values.email,
+      password:values.password,
+      options:{
+        emailRedirectTo:OVHANIMS_REDIRECT_URL,
+        data:{full_name:workspaceSettings.ownerName||$("setOwnerName").value.trim()||""}
+      }
+    });
+    if(error)throw error;
+    if(data.session)renderAuthSession(data.session);
+    setAuthMessage("Account request submitted. Open the confirmation email sent to "+values.email+" and click its link. It will return you to Ovhanims.");
+  }catch(error){setAuthMessage(error.message||"Could not create the account. Please try again.","err")}
+  finally{$("authSignUpBtn").disabled=!!currentAuthSession}
+});
+$("authSignInBtn").addEventListener("click",async()=>{
+  const values=authInputs();if(!values)return;
+  if(!values.password){setAuthMessage("Enter your password.","err");return}
+  $("authSignInBtn").disabled=true;setAuthMessage("Signing in…");
+  try{
+    const {data,error}=await supabaseClient.auth.signInWithPassword({email:values.email,password:values.password});
+    if(error)throw error;
+    renderAuthSession(data.session);
+    setAuthMessage("You are signed in to Ovhanims. Your business records are still local until cloud sync is added.");
+  }catch(error){setAuthMessage(error.message||"Sign-in failed. Check your details and email confirmation.","err")}
+  finally{$("authSignInBtn").disabled=!!currentAuthSession}
+});
+$("authResetBtn").addEventListener("click",async()=>{
+  const email=$("authEmail").value.trim().toLowerCase();
+  if(!email){setAuthMessage("Enter your email address first.","err");return}
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){setAuthMessage("Enter a valid email address.","err");return}
+  $("authResetBtn").disabled=true;setAuthMessage("Requesting password reset…");
+  try{
+    const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:OVHANIMS_REDIRECT_URL});
+    if(error)throw error;
+    setAuthMessage("If an account exists for "+email+", Supabase will send a password-reset email. Follow its instructions to return to Ovhanims.");
+  }catch(error){setAuthMessage(error.message||"Could not request a password reset.","err")}
+  finally{$("authResetBtn").disabled=false}
+});
+$("authUpdatePasswordBtn").addEventListener("click",async()=>{
+  const password=$("authPassword").value;
+  if(password.length<8){setAuthMessage("Enter a new password with at least 8 characters.","err");return}
+  $("authUpdatePasswordBtn").disabled=true;setAuthMessage("Updating your password…");
+  try{
+    const {error}=await supabaseClient.auth.updateUser({password});
+    if(error)throw error;
+    authRecoveryMode=false;$("authUpdatePasswordBtn").hidden=true;$("authPassword").value="";
+    setAuthMessage("Your password has been updated successfully.");
+  }catch(error){setAuthMessage(error.message||"Could not update your password.","err")}
+  finally{$("authUpdatePasswordBtn").disabled=false}
+});
+$("authSignOutBtn").addEventListener("click",async()=>{
+  $("authSignOutBtn").disabled=true;setAuthMessage("Signing out…");
+  try{
+    const {error}=await supabaseClient.auth.signOut();
+    if(error)throw error;
+    renderAuthSession(null);authRecoveryMode=false;$("authUpdatePasswordBtn").hidden=true;$("authPassword").value="";
+    setAuthMessage("You have signed out.");
+  }catch(error){setAuthMessage(error.message||"Could not sign out.","err")}
+  finally{$("authSignOutBtn").disabled=false}
+});
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+  renderAuthSession(session);
+  if(event==="PASSWORD_RECOVERY"){authRecoveryMode=true;$("authUpdatePasswordBtn").hidden=false;setAuthMessage("Password recovery opened. Enter a new password above, then choose Set new password.")}
+  else if(event==="SIGNED_IN"&&session?.user?.email_confirmed_at){authRecoveryMode=false;$("authUpdatePasswordBtn").hidden=true;setAuthMessage("Your email is confirmed and you are signed in.");}
+});
+supabaseClient.auth.getSession().then(({data,error})=>{
+  if(error){setAuthMessage(error.message||"Could not check your session.","err");renderAuthSession(null);return}
+  renderAuthSession(data.session);
+}).catch(error=>{setAuthMessage(error.message||"Could not connect to Supabase Authentication.","err");renderAuthSession(null)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeProduct();closeAdjust();closeMenu()}});
 </script>
 </body>
