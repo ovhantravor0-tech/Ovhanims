@@ -732,5 +732,184 @@ supabaseClient.auth.getSession().then(({data,error})=>{
 }).catch(error=>{setAuthMessage(error.message||"Could not restore your account session.","err");renderAuthSession(null);syncCloudWorkspace(null)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeProduct();closeAdjust();closeMenu()}});
 </script>
+
+<style id="ovhanims-account-flow-styles">
+.top-right{gap:12px;position:relative}
+.account-menu-wrap{position:relative;display:flex;align-items:center}
+.account-menu-trigger{display:flex;align-items:center;gap:10px;border:1px solid var(--border);background:#fff;padding:7px 11px 7px 8px;border-radius:13px;color:var(--text);min-height:48px;max-width:min(360px,62vw);text-align:left;box-shadow:0 2px 8px #16274708}
+.account-menu-trigger:hover,.account-menu-trigger[aria-expanded="true"]{border-color:#b9cdfb;background:#f9fbff}
+.account-menu-trigger .avatar{flex:0 0 37px}
+.account-menu-trigger .profile-details{display:block;min-width:0}
+.account-menu-trigger .profile-name,.account-menu-trigger .profile-role{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-menu-trigger .account-action-label{display:block;color:var(--blue);font-size:10px;font-weight:800;white-space:nowrap;margin-top:2px}
+.account-menu-trigger .account-chevron{color:var(--muted);font-size:12px;margin-left:4px}
+.account-menu-panel{position:absolute;right:0;top:calc(100% + 9px);width:min(310px,calc(100vw - 28px));background:#fff;border:1px solid var(--border);border-radius:15px;padding:8px;box-shadow:0 18px 50px #14213b24;z-index:100;display:grid;gap:4px}
+.account-menu-panel[hidden]{display:none}
+.account-menu-panel button{border:0;background:transparent;text-align:left;padding:12px;border-radius:10px;color:var(--text);font-weight:700;font-size:12px;display:block;width:100%}
+.account-menu-panel button:hover{background:var(--blue-soft);color:var(--blue)}
+.account-menu-panel button small{display:block;color:var(--muted);font-size:10px;font-weight:500;margin-top:4px;line-height:1.4}
+.account-menu-panel .account-menu-divider{height:1px;background:var(--border);margin:3px 5px}
+.account-stepper{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+.account-step{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--border);background:#fff;border-radius:999px;color:var(--muted);font-size:11px;font-weight:700}
+.account-step strong{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#eef2f8;color:#60708a;font-size:11px}
+.account-step.active{border-color:#b9cdfb;background:#f4f7ff;color:#245fce}
+.account-step.active strong{background:var(--blue);color:#fff}
+.account-page-intro{background:linear-gradient(120deg,#fff,#f5f8ff);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:18px}
+.account-page-intro h2{font:800 21px Manrope,sans-serif;margin-bottom:6px;letter-spacing:-.4px}
+.account-page-intro p{font-size:12px;color:var(--muted);line-height:1.65;max-width:760px}
+.account-flow-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 6px}
+.account-flow-actions .hint{margin:0;max-width:650px}
+.account-flow-status{font-size:12px;line-height:1.6;margin-top:12px;min-height:18px}
+.account-flow-status.err{color:var(--red)}.account-flow-status.ok{color:var(--green)}
+#page-businessaccount .settings-card,#page-useraccount .settings-card{width:100%}
+#page-useraccount #authSettingsCard{margin-top:0}
+#page-businessaccount #businessSettingsForm .settings-actions button{min-width:210px}
+#page-businessaccount .settings-grid,#page-useraccount .settings-grid{grid-template-columns:minmax(0,1fr);max-width:900px}
+@media(max-width:650px){.top-right{gap:6px}.account-menu-trigger{padding:6px 8px;gap:7px;max-width:55vw}.account-menu-trigger .profile-details{display:none}.account-menu-trigger .account-action-label{font-size:10px}.account-menu-trigger .avatar{width:34px;height:34px;flex-basis:34px}.account-step{font-size:10px;padding:7px 9px}.account-page-intro{padding:16px}.account-page-intro h2{font-size:19px}}
+</style>
+<script id="ovhanims-account-flow">
+(()=>{
+  "use strict";
+  const PENDING_BUSINESS_KEY="ovhanims_pending_business_registration_v1";
+  const $id=id=>document.getElementById(id);
+  const content=document.querySelector(".content");
+  const settingsPage=$id("page-settings");
+  if(!content||!settingsPage||!$id("businessSettingsForm")||!$id("accountSettingsForm")||!$id("authSettingsCard"))return;
+
+  // Extend the existing router with two dedicated onboarding/account pages.
+  pageNames.businessaccount="Business account";
+  pageNames.useraccount="User account";
+  const businessPage=document.createElement("section");
+  businessPage.className="section-page";businessPage.id="page-businessaccount";
+  businessPage.innerHTML=`<div class="account-page-intro"><h2>Business account registration</h2><p>Start by registering the business. Business name, type, phone, address and primary branch are required. Business email, website URL and tax/registration number are optional.</p></div><div class="account-stepper"><div class="account-step active"><strong>1</strong> Business account</div><div class="account-step"><strong>2</strong> User account & role</div><div class="account-step"><strong>3</strong> Dashboard</div></div><div class="settings-grid" id="businessAccountPageContent"></div><div class="account-flow-status" id="businessRegistrationStepStatus" aria-live="polite"></div>`;
+  const userPage=document.createElement("section");
+  userPage.className="section-page";userPage.id="page-useraccount";
+  userPage.innerHTML=`<div class="account-page-intro"><h2>User account details and sign-in</h2><p>Enter the details of the person using Ovhanims, then create an account or sign in. The person who registers a new business is assigned the Owner role. Other roles are granted by an authorised business owner or administrator through staff invitations.</p></div><div class="account-stepper"><div class="account-step"><strong>1</strong> Business account</div><div class="account-step active"><strong>2</strong> User account & role</div><div class="account-step"><strong>3</strong> Dashboard</div></div><div class="settings-grid" id="userAccountPageContent"></div><div class="account-flow-actions"><p class="hint">After your email is verified and your business access is ready, Ovhanims will open the dashboard automatically.</p><button class="primary-button" id="finishAccountSetupBtn" type="button">Complete setup & open dashboard</button></div><div class="account-flow-status" id="userAccountFlowStatus" aria-live="polite"></div>`;
+  content.insertBefore(businessPage,settingsPage);
+  content.insertBefore(userPage,settingsPage);
+
+  // Relocate account-registration forms out of Settings into their own pages.
+  const businessForm=$id("businessSettingsForm"),userForm=$id("accountSettingsForm"),authCard=$id("authSettingsCard");
+  const businessMount=$id("businessAccountPageContent"),userMount=$id("userAccountPageContent");
+  businessMount.appendChild(businessForm);
+  userMount.appendChild(userForm);
+  // Business selector and branch controls belong with the business account.
+  const chooser=$id("businessChooserWrap");if(chooser)businessMount.appendChild(chooser);
+  const branchPanel=authCard.querySelector(":scope > .settings-card");if(branchPanel)businessMount.appendChild(branchPanel);
+  userMount.appendChild(authCard);
+
+  // Clarify the order and required/optional business fields.
+  businessForm.querySelector("h3").textContent="Business details";
+  businessForm.querySelector(".settings-desc").textContent="Register the business first. You can manage these details later from the Business account page.";
+  const businessSubmit=businessForm.querySelector('button[type="submit"]');if(businessSubmit)businessSubmit.textContent="Continue to user account";
+  ["setBusinessName","setBusinessType","setBusinessPhone","setBusinessAddress","setBusinessBranch"].forEach(id=>{const el=$id(id);if(el)el.required=true});
+  const taxInput=$id("setBusinessTax");if(taxInput)taxInput.required=false;
+  const taxLabel=businessForm.querySelector('label[for="setBusinessTax"]');if(taxLabel)taxLabel.textContent="Tax / registration number (optional)";
+  if(taxInput)taxInput.placeholder="Optional — enter if applicable";
+  const userHeading=userForm.querySelector("h3");if(userHeading)userHeading.textContent="User details and business role";
+  const userDesc=userForm.querySelector(".settings-desc");if(userDesc)userDesc.textContent="These details identify the person signing in to this Ovhanims workspace.";
+  const userSave=userForm.querySelector('button[type="submit"]');if(userSave)userSave.textContent="Save user details";
+  const employeeRole=userForm.querySelector('#setOwnerRole option[value="staff"]');if(employeeRole)employeeRole.textContent="Employee / Staff";
+  const roleHint=userForm.querySelector('label[for="setOwnerRole"]')?.parentElement?.querySelector(".hint");
+  if(roleHint)roleHint.textContent="Your role is assigned by business membership. The first user registering a new business becomes its Owner. Staff roles are assigned by an authorised owner or administrator.";
+  const authHeading=authCard.querySelector("h3");if(authHeading)authHeading.textContent="Create user account or sign in";
+  const authDesc=authCard.querySelector(".settings-desc");if(authDesc)authDesc.textContent="Create your personal login or sign in to an existing account. Email confirmation is required before accessing business records.";
+
+  // Put the account entry point in the top-right profile area.
+  const topRight=document.querySelector(".topbar .top-right");
+  if(topRight&&!$id("accountMenuToggle")){
+    const branchSelect=$id("topBranchSelect"),avatar=topRight.querySelector(".avatar"),details=topRight.querySelector(".profile-details");
+    const wrap=document.createElement("div");wrap.className="account-menu-wrap";
+    const trigger=document.createElement("button");trigger.type="button";trigger.className="account-menu-trigger";trigger.id="accountMenuToggle";trigger.setAttribute("aria-haspopup","menu");trigger.setAttribute("aria-expanded","false");
+    if(avatar)trigger.appendChild(avatar);if(details)trigger.appendChild(details);
+    const actionLabel=document.createElement("span");actionLabel.className="account-action-label";actionLabel.id="accountActionLabel";actionLabel.textContent="Create account";
+    const chevron=document.createElement("span");chevron.className="account-chevron";chevron.textContent="▾";trigger.append(actionLabel,chevron);
+    const panel=document.createElement("div");panel.className="account-menu-panel";panel.id="accountMenuPanel";panel.hidden=true;panel.setAttribute("role","menu");
+    panel.innerHTML=`<button type="button" data-account-page="businessaccount" role="menuitem">Business account<small>Register or manage business details and branches</small></button><button type="button" data-account-page="useraccount" role="menuitem">User account<small>Personal details, create account, sign in and sign out</small></button><div class="account-menu-divider"></div><button type="button" data-account-page="settings" role="menuitem">Other settings<small>Regional, POS, notifications, security and data settings</small></button><button type="button" id="accountMenuSignOut" role="menuitem" hidden>Sign out<small>End this account session on this device</small></button>`;
+    wrap.append(trigger,panel);
+    if(branchSelect)topRight.insertBefore(wrap,branchSelect.nextSibling);else topRight.appendChild(wrap);
+    trigger.addEventListener("click",()=>{const open=panel.hidden;panel.hidden=!open;trigger.setAttribute("aria-expanded",String(open))});
+    panel.querySelectorAll("[data-account-page]").forEach(btn=>btn.addEventListener("click",()=>{panel.hidden=true;trigger.setAttribute("aria-expanded","false");navigate(btn.dataset.accountPage)}));
+    $id("accountMenuSignOut").addEventListener("click",()=>{$id("accountMenuPanel").hidden=true;$id("authSignOutBtn").click()});
+    document.addEventListener("click",e=>{if(!wrap.contains(e.target)){panel.hidden=true;trigger.setAttribute("aria-expanded","false")}});
+  }
+
+  // Keep user email and auth email in sync; credentials remain handled by Supabase Auth.
+  $id("setOwnerEmail")?.addEventListener("input",e=>{$id("authEmail").value=e.target.value});
+  $id("authEmail")?.addEventListener("input",e=>{$id("setOwnerEmail").value=e.target.value});
+  $id("setOwnerName")?.addEventListener("input",e=>{workspaceSettings.ownerName=e.target.value;persistSettings();updateAccountHeader()});
+
+  // Business step: validate and retain details, then move to the user-account step.
+  businessForm.addEventListener("submit",e=>{
+    e.preventDefault();e.stopImmediatePropagation();
+    const map={setBusinessName:"businessName",setBusinessType:"businessType",setBusinessEmail:"businessEmail",setBusinessPhone:"businessPhone",setBusinessWebsite:"businessWebsite",setBusinessAddress:"businessAddress",setBusinessTax:"businessTax",setBusinessBranch:"businessBranch"};
+    Object.entries(map).forEach(([id,key])=>{if($id(id))workspaceSettings[key]=$id(id).value.trim()});
+    persistSettings();localStorage.setItem(PENDING_BUSINESS_KEY,"1");
+    const status=$id("businessRegistrationStepStatus");status.className="account-flow-status ok";status.textContent="Business details saved. Continue by entering the user details and creating or signing in to a personal account.";
+    navigate("useraccount");
+    if(currentAuthSession&&isVerifiedSession(currentAuthSession))syncCloudWorkspace(currentAuthSession);
+  },true);
+
+  // Serialize cloud syncs so sign-up, confirmation and sign-in cannot race one another.
+  const originalSyncCloudWorkspace=syncCloudWorkspace;
+  let accountSyncQueue=Promise.resolve();
+  syncCloudWorkspace=function(session){
+    const run=async()=>{
+      await originalSyncCloudWorkspace(session);
+      if(session&&isVerifiedSession(session)&&localStorage.getItem(PENDING_BUSINESS_KEY)==="1"){
+        const status=$id("userAccountFlowStatus");
+        try{
+          const payload=businessPayload();
+          if(!payload.name)throw new Error("Business name is required.");
+          const {data:created,error}=await supabaseClient.from("businesses").insert({...payload,created_by:session.user.id}).select("id").single();
+          if(error)throw error;
+          if(!created?.id)throw new Error("The business was saved but no business identifier was returned.");
+          localStorage.removeItem(PENDING_BUSINESS_KEY);
+          activeBusinessId=created.id;
+          await originalSyncCloudWorkspace(session);
+          if(!activeBusinessId||!cloudWorkspaceReady)throw new Error("The business was created, but your user account has not received business-owner membership. Check the business membership trigger and access policies.");
+          try{await saveCloudProfile("accountSettingsStatus")}catch(_){}
+          navigate("dashboard");
+          if(status){status.className="account-flow-status ok";status.textContent="Business and user accounts are ready. Opening your dashboard…"}
+        }catch(error){
+          if(status){status.className="account-flow-status err";status.textContent=error.message||"Could not finish business registration."}
+          else setAuthMessage(error.message||"Could not finish business registration.","err");
+        }
+      }else if(session&&isVerifiedSession(session)&&activeBusinessId&&cloudWorkspaceReady&&["#/useraccount","#/businessaccount"].includes(location.hash)){
+        navigate("dashboard");
+      }
+      return cloudWorkspaceReady;
+    };
+    const next=accountSyncQueue.then(run,run);
+    accountSyncQueue=next.catch(error=>{setAuthMessage(error.message||"Could not load the business workspace.","err");return false});
+    return next;
+  };
+
+  $id("finishAccountSetupBtn")?.addEventListener("click",async()=>{
+    const status=$id("userAccountFlowStatus");
+    if(!currentAuthSession||!isVerifiedSession(currentAuthSession)){status.className="account-flow-status err";status.textContent="Create your user account or sign in, then confirm your email before continuing.";return}
+    await syncCloudWorkspace(currentAuthSession);
+    if(activeBusinessId&&cloudWorkspaceReady){navigate("dashboard")}else{status.className="account-flow-status err";status.textContent="No business is linked to this user account yet. Open Business account and complete business registration first.";}
+  });
+
+  // Reflect current authentication state in the top-right account control.
+  const refreshAccountMenuState=()=>{
+    const signedIn=!!(currentAuthSession&&isVerifiedSession(currentAuthSession));
+    const label=$id("accountActionLabel"),signout=$id("accountMenuSignOut");
+    if(label)label.textContent=signedIn?"My account":"Create account";
+    if(signout)signout.hidden=!signedIn;
+  };
+  const authStateObserver=new MutationObserver(refreshAccountMenuState);
+  const authTitle=$id("authSessionTitle");if(authTitle)authStateObserver.observe(authTitle,{childList:true,subtree:true,characterData:true});
+  const roleObserver=new MutationObserver(()=>{const role=$id("setOwnerRole");if(role)role.value=workspaceSettings.ownerRole||"staff"});
+  const profileRole=document.querySelector(".profile-role");if(profileRole)roleObserver.observe(profileRole,{childList:true,subtree:true,characterData:true});
+  refreshAccountMenuState();
+
+  // When returning from email confirmation, a pending business registration remains available.
+  if(currentAuthSession&&isVerifiedSession(currentAuthSession)&&localStorage.getItem(PENDING_BUSINESS_KEY)==="1"){
+    Promise.resolve().then(()=>syncCloudWorkspace(currentAuthSession));
+  }
+})();
+</script>
+
 </body>
-</html>
